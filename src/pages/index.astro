@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import NoteRow from '../components/NoteRow.astro';
+import { SITE } from '../consts';
+import { anchorId, fmtDateShort, getNotes, groupByCategory } from '../lib/notes';
+
+const notes = await getNotes();
+const groups = groupByCategory(notes);
+
+// 首页精选：优先取 featured，不够就用最新的几篇补上
+const featured = notes.filter((note) => note.data.featured);
+const highlight = (featured.length > 0 ? featured : notes).slice(0, 3);
+const recent = notes.slice(0, 6);
+const latest = notes[0]?.data.date;
+---
+
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <h1>{SITE.tagline}</h1>
+      <p>{SITE.description}</p>
+      <div class="hero-meta">
+        <span><strong>{notes.length}</strong> 篇笔记</span>
+        <span><strong>{groups.length}</strong> 个分类</span>
+        {latest && <span>最近更新 <strong>{fmtDateShort(latest)}</strong></span>}
+      </div>
+    </section>
+
+    {
+      notes.length === 0 ? (
+        <div class="empty-state">
+          <p>还没有笔记。</p>
+          <p>
+            在 <code>src/content/notes/</code> 里新建一个 <code>.md</code> 文件就能开始写。
+          </p>
+        </div>
+      ) : (
+        <>
+          <section class="block">
+            <div class="section-head">
+              <h2>精选</h2>
+              <a class="more" href="/notes/">全部笔记 →</a>
+            </div>
+            <div class="featured-grid">
+              {highlight.map((note) => (
+                <a class="card" href={`/notes/${note.id}/`}>
+                  <span class="kicker">
+                    <span class="cat">{note.data.category}</span>
+                    <span>{fmtDateShort(note.data.date)}</span>
+                  </span>
+                  <h3>{note.data.title}</h3>
+                  <p>{note.data.description ?? ''}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <h2>分类</h2>
+              <a class="more" href="/notes/">按分类浏览 →</a>
+            </div>
+            <div class="cat-grid">
+              {groups.map((group) => (
+                <a class="cat-card" href={`/notes/#${anchorId(group.name)}`}>
+                  <span>{group.name}</span>
+                  <span class="count">{group.count}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <h2>最近更新</h2>
+              <a class="more" href="/search/">搜索 →</a>
+            </div>
+            <ul class="note-list">
+              {recent.map((note) => (
+                <NoteRow note={note} />
+              ))}
+            </ul>
+          </section>
+        </>
+      )
+    }
+  </div>
+</Base>

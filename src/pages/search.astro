@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="搜索" description="站内全文搜索。">
+  <div class="wrap">
+    <div class="search-wrap">
+      <section class="hero" style="padding-top: 0">
+        <h1>搜索</h1>
+        <p class="search-intro">
+          按关键词查找标题与正文。索引在构建时生成，纯静态，不联网也能用。
+        </p>
+      </section>
+
+      <div id="search">
+        <div class="hint">搜索索引还没生成：开发模式下不可用，请先 <code>npm run build</code> 再 <code>npm run preview</code>。</div>
+      </div>
+
+      <noscript><p class="hint">搜索需要 JavaScript。</p></noscript>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const mount = document.getElementById('search');
+
+  if (mount) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/pagefind/pagefind-ui.css';
+    document.head.appendChild(css);
+
+    const runtime = document.createElement('script');
+    runtime.src = '/pagefind/pagefind-ui.js';
+    runtime.onload = () => {
+      const PagefindUI = (window as any).PagefindUI;
+      if (typeof PagefindUI !== 'function') return;
+
+      mount.innerHTML = '';
+      new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        resetStyles: false,
+        translations: {
+          placeholder: '搜索笔记…',
+          clear_search: '清空',
+          load_error: '搜索索引加载失败。',
+          zero_results: '没有找到与「[SEARCH]」相关的内容',
+          many_results: '找到 [COUNT] 条结果',
+          one_result: '找到 1 条结果',
+          searching: '搜索中…',
+        },
+      });
+    };
+    runtime.onerror = () => {
+      /* 保留页面里的占位提示 */
+    };
+    document.head.appendChild(runtime);
+  }
+</script>

@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../consts';
+import { getNotes } from '../lib/notes';
+
+const notes = await getNotes();
+const categories = [...new Set(notes.map((note) => note.data.category))];
+---
+
+<Base title="关于" description={`关于 ${SITE.title}`}>
+  <div class="wrap">
+    <div class="article-shell">
+      <div class="article-body">
+        <header class="post-head">
+          <div class="post-kicker"><span>关于</span></div>
+          <h1>{SITE.title}</h1>
+        </header>
+
+        <article class="prose" data-pagefind-body>
+          <p>
+            这是一个用 Markdown 写、用 Git 存的个人笔记站。没有数据库，没有后台登录，
+            所有内容都是仓库里的纯文本文件；每次推送到仓库，会自动重新构建并发布。
+          </p>
+
+          <h2>这个站长什么样</h2>
+          <ul>
+            <li>目前有 {notes.length} 篇笔记，分布在 {categories.length} 个分类里。</li>
+            <li>每篇笔记都是 <code>src/content/notes/</code> 下的一个 Markdown 文件。</li>
+            <li>支持标题目录、全文搜索、深浅色切换、RSS 订阅，全部是静态生成的。</li>
+          </ul>
+
+          <h2>怎么加一篇新笔记</h2>
+          <p>
+            在 <code>src/content/notes/</code> 新建一个 <code>.md</code> 文件，开头写清楚
+            frontmatter，然后写正文即可：
+          </p>
+          <pre><code>---
+title: 这篇文章的标题
+description: 一句话摘要，会显示在首页卡片上
+date: 2026-11-27
+category: 随笔
+tags: [写作, 工具]
+featured: false
+---
+
+正文从这里开始。</code></pre>
+          <p>
+            保存后 <code>npm run dev</code> 会热更新，推送到 GitHub 后自动上线。
+            完整说明见仓库里的 <code>README.md</code>。
+          </p>
+
+          <h2>联系</h2>
+          <p>
+            {SITE.email ? `邮箱：${SITE.email}` : '想联系我，可以在仓库里开 issue。'}
+          </p>
+        </article>
+      </div>
+
+      <aside class="article-side" aria-label="页内导航">
+        <div class="side-block">
+          <h4 class="side-title">目录</h4>
+          <nav class="toc" aria-label="本页目录">
+            <ol>
+              <li class="depth-2"><a href="#这个站长什么样">这个站长什么样</a></li>
+              <li class="depth-2"><a href="#怎么加一篇新笔记">怎么加一篇新笔记</a></li>
+              <li class="depth-2"><a href="#联系">联系</a></li>
+            </ol>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>

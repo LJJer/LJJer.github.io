@@ -1,0 +1,13 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地截图与临时审计脚本
+.shots/

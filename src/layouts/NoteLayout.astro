@@ -1,0 +1,126 @@
+---
+import Base from './Base.astro';
+import Toc from '../components/Toc.astro';
+import type { Heading } from '../components/Toc.astro';
+import {
+  anchorId,
+  fmtDate,
+  readingMinutes,
+  type CategoryGroup,
+  type Note,
+} from '../lib/notes';
+
+interface Props {
+  note: Note;
+  headings: Heading[];
+  base: string;
+  groups?: CategoryGroup[];
+  prev?: Note;
+  next?: Note;
+}
+
+const { note, headings, base, groups = [], prev, next } = Astro.props;
+const { data } = note;
+const minutes = readingMinutes(note.body);
+const tocCount = headings.filter((h) => h.depth === 2 || h.depth === 3).length;
+const hasToc = tocCount >= 2;
+const categoryHref = `${base}/#${anchorId(data.category)}`;
+---
+
+<Base title={data.title} description={data.description ?? data.title}>
+  <div class="wrap">
+    <div class="article-shell">
+      <div class="article-body" data-pagefind-body>
+        {
+          hasToc && (
+            <details class="toc-inline">
+              <summary>本页目录（{tocCount}）</summary>
+              <Toc headings={headings} />
+            </details>
+          )
+        }
+
+        <header class="post-head">
+          <div class="post-kicker" data-pagefind-ignore>
+            <a href={categoryHref}>{data.category}</a>
+            <span class="dot" aria-hidden="true"></span>
+            <span>笔记</span>
+          </div>
+
+          <h1 data-pagefind-meta="title">{data.title}</h1>
+
+          <div class="post-meta" data-pagefind-ignore>
+            <time datetime={data.date.toISOString()}>{fmtDate(data.date)}</time>
+            {data.updated && <span>更新于 {fmtDate(data.updated)}</span>}
+            <span>约 {minutes} 分钟</span>
+            {
+              data.tags.length > 0 && (
+                <span class="tags">
+                  {data.tags.map((tag) => (
+                    <span class="tag">{tag}</span>
+                  ))}
+                </span>
+              )
+            }
+          </div>
+        </header>
+
+        <article class="prose">
+          <slot />
+        </article>
+
+        {
+          (prev || next) && (
+            <nav class="pager" aria-label="前后篇">
+              {prev ? (
+                <a href={`${base}/${prev.id}/`}>
+                  <span class="label">新一篇</span>
+                  <span class="title">{prev.data.title}</span>
+                </a>
+              ) : (
+                <span class="spacer" />
+              )}
+              {next ? (
+                <a class="next" href={`${base}/${next.id}/`}>
+                  <span class="label">旧一篇</span>
+                  <span class="title">{next.data.title}</span>
+                </a>
+              ) : (
+                <span class="spacer" />
+              )}
+            </nav>
+          )
+        }
+      </div>
+
+      <aside class="article-side" aria-label="页内导航">
+        {
+          hasToc && (
+            <div class="side-block">
+              <h4 class="side-title">目录</h4>
+              <Toc headings={headings} />
+            </div>
+          )
+        }
+        {
+          groups.length > 0 && (
+            <div class="side-block">
+              <h4 class="side-title">分类</h4>
+              <div class="side-nav">
+                {groups.map((group) => (
+                  <a
+                    href={`${base}/#${anchorId(group.name)}`}
+                    aria-current={group.name === data.category ? 'true' : undefined}
+                  >
+                    {group.name}
+                    <span class="n">{group.count}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</Base>

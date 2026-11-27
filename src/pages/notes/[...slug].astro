@@ -1,0 +1,26 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import NoteLayout from '../../layouts/NoteLayout.astro';
+import { getNotes, groupByCategory, neighbours } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { note, all: notes },
+  }));
+}
+
+const { note, all } = Astro.props as {
+  note: CollectionEntry<'notes'>;
+  all: CollectionEntry<'notes'>[];
+};
+
+const { Content, headings } = await render(note);
+const { prev, next } = neighbours(all as any, note as any);
+const groups = groupByCategory(all as any);
+---
+
+<NoteLayout note={note as any} headings={headings} prev={prev} next={next} base="/notes" groups={groups}>
+  <Content />
+</NoteLayout>

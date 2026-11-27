@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteRow from '../../components/NoteRow.astro';
+import { anchorId, getNotes, groupByCategory, tagCounts } from '../../lib/notes';
+
+const notes = await getNotes();
+const groups = groupByCategory(notes);
+const tags = tagCounts(notes);
+---
+
+<Base title="全部笔记" description="按分类归档的全部笔记。">
+  <div class="wrap">
+    <section class="hero">
+      <h1>全部笔记</h1>
+      <p>
+        共 {notes.length} 篇，按分类归档。也可以直接 <a href="/search/">搜索</a>。
+      </p>
+    </section>
+
+    {
+      groups.map((group) => (
+        <section class="group" id={anchorId(group.name)}>
+          <div class="group-head">
+            <h2>{group.name}</h2>
+            <span class="count">{group.count}</span>
+          </div>
+          <ul class="note-list">
+            {group.items.map((note) => (
+              <NoteRow note={note} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    {
+      tags.length > 0 && (
+        <section class="block">
+          <div class="section-head">
+            <h2>标签</h2>
+          </div>
+          <div class="tag-cloud">
+            {tags.map((tag) => (
+              <span class="tag">
+                {tag.name}
+                <span class="n">{tag.count}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</Base>
