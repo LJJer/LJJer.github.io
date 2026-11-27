@@ -1,5 +1,7 @@
 # 拾记 · 个人笔记站
 
+线上地址：<https://ljjer.github.io/>
+
 用 Astro 构建的静态笔记站。Markdown 写作、Git 版本管理、GitHub Pages 托管、Pagefind 全文搜索。
 没有数据库，没有后台，没有框架运行时——构建产物就是一堆静态文件。
 
@@ -160,6 +162,15 @@ Astro 7 要求 Node ≥ 22.23.4。用 `nvm use 24`（或 `nvm install 24`）。
 
 **写了一半想先放着**
 frontmatter 里加 `draft: true`，本地能看到，推上去不会发布。
+
+**`git push` 提示连不上 github.com**
+这台机器直连 github.com 会超时，需要走本地代理。仓库里已经配好（存在 `.git/config`，不会进版本库）：
+
+```bash
+git config --local "http.https://github.com.proxy" "http://127.0.0.1:7897"
+```
+
+代理软件没开的时候 push 会失败，打开代理再推即可。
 
 **想换配色 / 字体**
 都在 `src/styles/global.css` 顶部的 `:root` 和 `html[data-theme='dark']` 里，改 CSS 变量即可。
