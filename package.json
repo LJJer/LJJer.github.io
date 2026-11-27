@@ -17,6 +17,9 @@
     "astro": "^7.4.13"
   },
   "devDependencies": {
-    "pagefind": "^1.6.0"
+    "mammoth": "^1.13.0",
+    "pagefind": "^1.6.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
   }
 }

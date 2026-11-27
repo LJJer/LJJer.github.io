@@ -58,7 +58,13 @@ npm run preview   # 预览构建结果
 │  │  ├─ rss.xml.ts        # RSS
 │  │  └─ 404.astro
 │  └─ styles/global.css    # 全站样式，一个文件
-├─ public/                 # favicon 等原样拷贝的静态资源
+├─ inbox/                  # ← 收件箱：把 Word / md / txt 丢这里
+│  └─ 已处理/              # 转换完的原文件归档
+├─ scripts/inbox.mjs       # 收件箱转换脚本
+├─ public/                 # favicon、笔记图片等原样拷贝的静态资源
+├─ 收笔记.cmd              # 转换 inbox + 起预览
+├─ 发布.cmd                # 提交并推送
+├─ 看笔记.cmd              # 构建 + 预览（搜索可用）
 └─ astro.config.mjs        # site 地址、sitemap、代码高亮
 ```
 
@@ -96,7 +102,38 @@ featured: false
 
 `src/content/notes/my-first-note.md` → `/notes/my-first-note/`
 
-建议用英文小写 + 短横线，别用中文和空格，方便分享链接。
+中文文件名也能用（GitHub Pages 已验证支持），只是链接会被编码成 `%E4%B8%AD...`，
+分享时不如英文短横线清爽。
+
+## 用 Word 写笔记（收件箱）
+
+不想碰 Markdown 的话走这条路，全程可视化：
+
+1. 把 `.docx` / `.md` / `.txt` 丢进 `inbox/`
+2. 双击 **收笔记.cmd** —— 自动转换并起本地预览
+3. 看完满意，双击 **发布.cmd** —— 确认后推送到 GitHub，1 分钟后线上更新
+
+转换脚本会做这些事：
+
+| 处理 | 规则 |
+| --- | --- |
+| 标题 | 优先取 Word 里第一个「标题 1」，没有就用文件名 |
+| 日期 | 转换当天（之后可在 md 里改 `date`） |
+| 分类 | 默认「随笔」（之后可改 `category`） |
+| 图片 | 自动提取到 `public/images/<文件名>/` 并写好引用 |
+| 表格 | 转成标准 Markdown 表格（首行作表头） |
+| 列表 | 转成 `-` 无序列表 |
+| 原文件 | 移到 `inbox/已处理/`，不会重复转换 |
+
+### 几个脚本
+
+| 双击 | 作用 | 备注 |
+| --- | --- | --- |
+| 收笔记.cmd | 转换 inbox + 起写作预览 | 日常写笔记用这个 |
+| 发布.cmd | 提交并推送 | 会有一次 Y/N 确认 |
+| 看笔记.cmd | 构建并预览 | 这个模式**搜索可用** |
+
+三个脚本都写死了 Node 24 的路径，不用管 `nvm use`。
 
 ## 改站点信息
 
