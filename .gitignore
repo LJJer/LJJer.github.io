@@ -20,3 +20,6 @@ inbox/*
 .dsh-studio/
 # 情绪板/实验室草稿，只在本地看
 src/pages/lab.astro
+
+# 图标候选预览页（本地用）
+src/pages/icons.astro
