@@ -17,15 +17,13 @@ if errorlevel 1 (
 )
 
 echo.
-echo 正在准备预览...
-netstat -an | findstr ":4321" | findstr /i "LISTENING" >nul
-if not errorlevel 1 (
-  echo 已经有一个预览在 4321 端口运行，直接打开浏览器。
-  echo 如果没看到新笔记，先把那个黑窗口关掉，再运行一次本脚本。
-  pause
-  start "" http://localhost:4321
-  exit /b 0
-)
+echo 正在启动预览，服务就绪后会自动打开浏览器...
+echo 用完请按 Ctrl+C 停止。
+echo.
 
-start "" /min cmd /c "timeout /t 4 >nul & explorer http://localhost:4321"
-call npm run dev
+start "" /min node scripts\wait-and-open.mjs 4321 http://localhost:4321
+node node_modules\astro\bin\astro.mjs dev
+
+echo.
+echo 预览服务已停止。
+pause

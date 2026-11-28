@@ -286,6 +286,11 @@ async function main() {
   }
 
   console.log(`\n完成：${ok} 篇成功${failed ? `，${failed} 篇失败` : ''}。`);
+  if (failed > 0) {
+    process.exitCode = 1;
+    console.log('有文件没转成功，先处理上面标 ✗ 的问题。');
+    return;
+  }
   if (ok > 0) {
     console.log('原文件已移到 inbox/已处理/。');
     console.log('下一步：打开预览看效果，确认后运行「发布.cmd」。');
