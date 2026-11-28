@@ -50,6 +50,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
   </head>
 
   <body>
+    <slot name="ambient" />
     <a class="skip-link" href="#main">跳到正文</a>
     <Header />
     <main id="main">

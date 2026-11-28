@@ -134,6 +134,29 @@ featured: false
 
 两个脚本都写死了 Node 24 的路径，不用管 `nvm use`。
 
+## 视觉特效
+
+首页和列表页各有一层很淡的动态背景，文章页保持干净（读长文时不打扰）。
+
+| 页面 | 效果 | 实现 |
+| --- | --- | --- |
+| 首页 | 呼吸纸面 + 鼠标柔光跟随 | 纯 CSS 渐变 / 一个跟随光晕 |
+| 全部笔记 | 等高线（缓慢起伏） | Canvas，透明度 7% |
+| 文章页 / 搜索页 / 关于页 | 无 | — |
+
+都写在 `src/components/Ambient.astro` 里，页面这样开启：
+
+```astro
+<Ambient slot="ambient" background="paper" trail />   <!-- 首页 -->
+<Ambient slot="ambient" background="contour" />       <!-- 列表页 -->
+```
+
+不想要了就删掉那一行。自动降级：系统开「减少动态效果」时全部静止，
+`max-width: 640px` 时停掉背景动画，触摸设备不加载鼠标拖尾。
+
+调参位置：颜色在 `global.css` 的 `--ambient-warm` / `--ambient-cool`；
+等高线透明度在 `Ambient.astro` 里的 `rgba(..., 0.07)`。
+
 ## 改站点信息
 
 打开 `src/consts.ts` 改这几项：

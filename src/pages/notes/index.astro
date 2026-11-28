@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Ambient from '../../components/Ambient.astro';
 import NoteRow from '../../components/NoteRow.astro';
 import { anchorId, getNotes, groupByCategory, tagCounts } from '../../lib/notes';
 
@@ -9,6 +10,7 @@ const tags = tagCounts(notes);
 ---
 
 <Base title="全部笔记" description="按分类归档的全部笔记。">
+  <Ambient slot="ambient" background="contour" />
   <div class="wrap">
     <section class="hero">
       <h1>全部笔记</h1>

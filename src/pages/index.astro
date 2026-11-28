@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ambient from '../components/Ambient.astro';
 import NoteRow from '../components/NoteRow.astro';
 import { SITE } from '../consts';
 import { anchorId, fmtDateShort, getNotes, groupByCategory } from '../lib/notes';
@@ -15,6 +16,7 @@ const latest = notes[0]?.data.date;
 ---
 
 <Base>
+  <Ambient slot="ambient" background="paper" trail />
   <div class="wrap">
     <section class="hero">
       <h1>{SITE.tagline}</h1>

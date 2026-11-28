@@ -1,0 +1,167 @@
+---
+/**
+ * 环境特效层。固定在视口后面，不影响排版与阅读。
+ *
+ * background: 'paper'   呼吸纸面（纯 CSS，最轻）
+ *             'contour' 等高线（Canvas）
+ * trail:      是否启用柔光跟随（仅首页，且需有鼠标）
+ */
+interface Props {
+  background?: 'paper' | 'contour' | 'none';
+  trail?: boolean;
+}
+
+const { background = 'none', trail = false } = Astro.props;
+---
+
+{
+  background !== 'none' && (
+    <div class="ambient" aria-hidden="true">
+      {background === 'paper' && <div class="ambient-paper"></div>}
+      {background === 'contour' && <canvas class="ambient-contour" data-ambient="contour"></canvas>}
+    </div>
+  )
+}
+
+{trail && <div class="ambient-glow" data-ambient="glow" aria-hidden="true"></div>}
+
+<script>
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  /** 从 CSS 变量里取主色，转成 r,g,b —— 换主题时会重新读 */
+  const accentRGB = () => {
+    const raw = getComputedStyle(root).getPropertyValue('--accent').trim();
+    const hex = raw.replace('#', '');
+    if (hex.length === 6) {
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16),
+      ];
+    }
+    return [47, 107, 92];
+  };
+
+  /* ---------- 等高线 ---------- */
+  const canvas = document.querySelector('[data-ambient="contour"]') as HTMLCanvasElement | null;
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let raf = 0;
+    let frame = 0;
+    let color = accentRGB();
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = () => {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const rows = Math.max(6, Math.round(h / 90));
+      const [r, g, b] = color;
+      ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.07)`;
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i < rows; i++) {
+        const baseY = (h / (rows + 1)) * (i + 1);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const y =
+            baseY +
+            Math.sin(x * 0.0075 + frame * 0.0022 + i * 0.6) * 9 +
+            Math.sin(x * 0.019 - frame * 0.0014 + i * 1.1) * 3;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    };
+
+    const tick = () => {
+      frame++;
+      // 30fps 就够慢，省电
+      if (frame % 2 === 0) draw();
+      raf = requestAnimationFrame(tick);
+    };
+
+    resize();
+    draw();
+
+    window.addEventListener('resize', () => {
+      resize();
+      draw();
+    }, { passive: true });
+
+    // 换主题时重新取色
+    new MutationObserver(() => {
+      color = accentRGB();
+      draw();
+    }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    if (reduced.matches) {
+      // 静帧，不动
+    } else {
+      raf = requestAnimationFrame(tick);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        } else if (!raf) {
+          raf = requestAnimationFrame(tick);
+        }
+      });
+    }
+  }
+
+  /* ---------- 柔光跟随 ---------- */
+  const glow = document.querySelector('[data-ambient="glow"]') as HTMLElement | null;
+
+  if (glow) {
+    if (reduced.matches || !finePointer.matches) {
+      glow.remove();
+    } else {
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let started = false;
+      let raf = 0;
+
+      const loop = () => {
+        currentX += (targetX - currentX) * 0.09;
+        currentY += (targetY - currentY) * 0.09;
+        glow.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+        raf = requestAnimationFrame(loop);
+      };
+
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          targetX = event.clientX;
+          targetY = event.clientY;
+          if (!started) {
+            started = true;
+            currentX = targetX;
+            currentY = targetY;
+            glow.style.opacity = '1';
+          }
+        },
+        { passive: true },
+      );
+
+      raf = requestAnimationFrame(loop);
+    }
+  }
+</script>

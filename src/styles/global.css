@@ -15,6 +15,8 @@
   --accent: #2f6b5c;
   --accent-ink: #235449;
   --accent-wash: #eef4f1;
+  --ambient-warm: #f3eee1;
+  --ambient-cool: #edf2ec;
   --shadow: 0 1px 2px rgba(28, 28, 24, 0.04), 0 8px 24px -12px rgba(28, 28, 24, 0.12);
 
   --font-sans: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
@@ -40,6 +42,8 @@ html[data-theme='dark'] {
   --accent: #86bba9;
   --accent-ink: #a6d3c3;
   --accent-wash: #1a2521;
+  --ambient-warm: #18211c;
+  --ambient-cool: #151b18;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
@@ -54,11 +58,13 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+  background: var(--paper);
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* 让环境特效层（z-index: -1）露出来，底色交给 <html> */
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -115,6 +121,88 @@ main {
 
 .skip-link:focus {
   left: 16px;
+}
+
+/* ---------- 环境特效层 ---------- */
+/* 固定在视口、z-index: -1，永远在正文之下，不拦鼠标、不参与排版 */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-paper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 18% 12%, var(--ambient-warm) 0%, transparent 55%),
+    radial-gradient(100% 80% at 82% 88%, var(--ambient-cool) 0%, transparent 58%);
+  background-size: 180% 180%, 160% 160%;
+  background-repeat: no-repeat;
+  animation: ambient-breathe 34s ease-in-out infinite alternate;
+}
+
+/* 极淡的纸纹，让纯色不要太平 */
+.ambient-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes ambient-breathe {
+  0% {
+    background-position: 0% 0%, 100% 100%;
+  }
+  100% {
+    background-position: 22% 14%, 78% 86%;
+  }
+}
+
+.ambient-contour {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ambient-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 340px;
+  margin: -170px 0 0 -170px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 17%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 7%, transparent) 45%,
+    transparent 70%
+  );
+  filter: blur(6px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-paper {
+    animation: none;
+    background-position: 8% 6%, 92% 94%;
+  }
+}
+
+/* 手机上停掉背景动画：屏幕小、看不出差别，还费电 */
+@media (max-width: 640px) {
+  .ambient-paper {
+    animation: none;
+    background-position: 8% 6%, 92% 94%;
+  }
 }
 
 /* ---------- header ---------- */
