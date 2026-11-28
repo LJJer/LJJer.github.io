@@ -164,4 +164,31 @@ const { background = 'none', trail = false } = Astro.props;
       raf = requestAnimationFrame(loop);
     }
   }
+
+  /* ---------- 诊断：?fxdebug=1 ---------- */
+  // 页面看不到特效时，用这个判断是缓存、系统降级，还是真的没加载
+  if (new URLSearchParams(location.search).get('fxdebug') === '1') {
+    const paperEl = document.querySelector('.ambient-paper');
+    const contourEl = document.querySelector('[data-ambient="contour"]');
+    const glowEl = document.querySelector('.ambient-glow');
+    const build = document.querySelector('meta[name="build"]')?.getAttribute('content');
+
+    const badge = document.createElement('div');
+    badge.style.cssText =
+      'position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b0d0b;color:#8f8;font:12px/1.7 ui-monospace,monospace;padding:10px 14px;border-radius:8px;max-width:92vw;white-space:pre-wrap;opacity:.94;border:1px solid #2a2e29;pointer-events:none';
+
+    badge.textContent = [
+      '—— 特效诊断 ——',
+      `构建时间: ${build ?? '无 meta（说明是缓存里的旧页面）'}`,
+      `主题: ${root.dataset.theme}`,
+      `减少动态效果: ${reduced.matches ? '开 ← 特效会被关掉' : '关'}`,
+      `鼠标精度: ${finePointer.matches ? 'fine（有鼠标）' : 'coarse（触摸）'}`,
+      `特效层: ${document.querySelector('.ambient') ? '有' : '无'}`,
+      `纸面: ${paperEl ? '有 · animation ' + getComputedStyle(paperEl).animationName : '无'}`,
+      `等高线: ${contourEl ? '有' : '无'}`,
+      `柔光: ${glowEl ? `有 · opacity ${getComputedStyle(glowEl).opacity}` : '已被移除'}`,
+    ].join('\n');
+
+    document.body.appendChild(badge);
+  }
 </script>

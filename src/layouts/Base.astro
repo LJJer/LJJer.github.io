@@ -12,6 +12,8 @@ interface Props {
 const { title, description = SITE.description } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+// 构建时间戳：用来判断浏览器是不是拿了缓存里的旧页面
+const buildStamp = new Date().toISOString();
 ---
 
 <!doctype html>
@@ -22,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="build" content={buildStamp} />
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
