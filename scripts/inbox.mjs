@@ -168,6 +168,59 @@ function normalizeBody(text) {
     .trim();
 }
 
+/**
+ * 结构体检：脚本只会机械转换，判断不了「这句其实是标题」。
+ * 发现明显的结构异常就提醒人工看一眼，避免转出一坨没人看的东西。
+ */
+function structureCheck(markdown) {
+  const problems = [];
+
+  const headings = [...markdown.matchAll(/^#{1,6}\s+\S/gm)].length;
+  const orderedItems = [...markdown.matchAll(/^\s*\d+[.)]\s+/gm)].length;
+  const bulletItems = [...markdown.matchAll(/^\s*[-*+]\s+/gm)].length;
+  const boldOnlyLines = markdown
+    .split('\n')
+    .filter((line) => /^\s*\*\*[^*]+\*\*\s*$/.test(line)).length;
+
+  // 一长串编号，但几乎没有标题：典型是「用编号+加粗当标题」
+  if (orderedItems >= 6 && headings <= 1) {
+    problems.push(
+      `正文里有 ${orderedItems} 个编号条目，但只有 ${headings} 个标题——像是把标题写成编号列表了`,
+    );
+  }
+
+  // 大量独立的加粗行，通常是本该做成标题的地方
+  if (boldOnlyLines >= 4) {
+    problems.push(`有 ${boldOnlyLines} 行是"整行加粗"，很可能本该是小标题`);
+  }
+
+  // 连续标题中间没有内容（空章节）
+  if (/^#{1,6}\s.*\n(?:#{1,6}\s)/m.test(markdown)) {
+    problems.push('出现了空章节（两个标题紧挨着，中间没内容）');
+  }
+
+  // 内容太短
+  const plain = markdown.replace(/[#>*_`\-\[\]()!|\s]/g, '');
+  if (plain.length > 0 && plain.length < 80) {
+    problems.push(`正文只有 ${plain.length} 个字，可能转换丢了内容`);
+  }
+
+  if (bulletItems + orderedItems === 0 && headings === 0) {
+    problems.push('没有识别出任何标题或列表，整篇是一段连贯文本');
+  }
+
+  return problems;
+}
+
+/** 把体检结果打到控制台 */
+function reportStructure(file, markdown) {
+  const problems = structureCheck(normalizeBody(markdown));
+  if (problems.length === 0) return;
+  console.log('  ⚠ 这篇的结构可能有问题：');
+  for (const item of problems) console.log(`     · ${item}`);
+  console.log('     → 可以让 AI 帮着重排，或在 Word 里改用「标题 1/2」样式后重新转一次。');
+}
+
 async function uniqueTarget(slug) {
   let candidate = slug;
   let n = 2;
@@ -252,6 +305,7 @@ async function main() {
         await writeFile(target.target, `${frontmatter}\n\n${normalizeBody(picked.body)}\n`, 'utf8');
         await moveToDone(file, name);
         console.log(`✓ ${name}\n  → src/content/notes/${target.slug}.md`);
+        reportStructure(file, picked.body);
         ok += 1;
         continue;
       } else {
@@ -278,6 +332,7 @@ async function main() {
       console.log(
         `✓ ${name}\n  → src/content/notes/${slug}.md${imageCount ? `（含 ${imageCount} 张图片）` : ''}`,
       );
+      reportStructure(file, picked.body);
       ok += 1;
     } catch (error) {
       failed += 1;
