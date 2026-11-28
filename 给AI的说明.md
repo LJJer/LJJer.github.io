@@ -13,6 +13,7 @@ F:\笔记 是一个用 **Astro 7** 构建的个人静态笔记站，部署在 Gi
 | 笔记目录 | `src/content/notes/`，一篇一个 `.md` |
 | 收件箱 | `inbox/`，用户把 Word / txt 丢这里 |
 | 站点信息 | `src/consts.ts`（站名、简介、作者） |
+| 视觉特效 | `src/components/Ambient.astro`（首页/列表/文章各不同，见下方专节） |
 
 ## 环境（必须注意）
 
@@ -118,11 +119,69 @@ tags: [SQL注入, Web安全]
 **文件名决定网址**：`src/content/notes/sql注入.md` → `/notes/sql注入/`。
 用中文没问题，但保持简短。
 
+## 视觉特效（用户专门挑的，别随手删）
+
+首页和文章页有「呼吸纸面 + 鼠标柔光跟随」，列表页有「等高线」。这是用户在特效实验室里
+对比后选定的风格——**安静精致**：低对比、慢节奏、只在细节处动。
+
+| 页面 | 背景 | 鼠标柔光 |
+| --- | --- | --- |
+| 首页 `index.astro` | 呼吸纸面 | 有 |
+| 全部笔记 `notes/index.astro` | 等高线 | 无 |
+| 文章页 `NoteLayout.astro` | 呼吸纸面 | 有 |
+| 关于 / 搜索 | 无 | 无 |
+
+实现全在 `src/components/Ambient.astro`，页面里这样开启：
+
+```astro
+<Ambient slot="ambient" background="paper" trail />
+<Ambient slot="ambient" background="contour" />
+```
+
+自动降级（都已实现，别改掉）：
+
+- `prefers-reduced-motion: reduce` → 背景静止、柔光直接移除
+- `max-width: 640px` → 停掉背景动画（省电）
+- 触摸设备（`hover: none`）→ 不加载柔光
+
+特效层是 `position: fixed; z-index: -1`，配合 `body { background: transparent }`
+和 `html { background: var(--paper) }`。**动其中一个，另一个必须一起改**，
+否则要么底色穿帮，要么特效被盖住。
+
+调参位置：
+
+| 想改 | 改哪 |
+| --- | --- |
+| 背景冷暖色 | `global.css` 的 `--ambient-warm` / `--ambient-cool` |
+| 呼吸快慢 | `@keyframes ambient-breathe` 的 `34s` |
+| 等高线浓淡 | `Ambient.astro` 里的 `rgba(..., 0.07)` |
+| 柔光大小/浓度 | `global.css` 的 `.ambient-glow`（340px / 17%） |
+
+## 用户说「改了没生效」怎么办
+
+按这个顺序查，**不要急着重写代码**：
+
+1. **GitHub Pages 给 HTML 设了 10 分钟缓存**（`Cache-Control: max-age=600`）。
+   九成情况是缓存 → 让用户按 `Ctrl + Shift + R` 强刷。
+2. 让用户打开 `?fxdebug=1`（如 `https://ljjer.github.io/notes/hello-note/?fxdebug=1`），
+   左下角会显示：构建时间、是否 reduced-motion、鼠标精度、特效层是否存在。
+   - 「构建时间: 无 meta」→ 拿到的是缓存
+   - 「减少动态效果: 开」→ 系统把动画关了，让用户去 Windows 设置里打开
+3. 只有这两条都排除了，才动代码。
+
+## 本地草稿页 `/lab/`
+
+`src/pages/lab.astro` 是特效实验室，**被 `.gitignore` 排除，不会上线**，
+只用来本地对比各种拖尾和背景。`dist/lab/` 会出现但仓库里没有——这是正常的。
+不要把它提交进仓库，除非用户要求。
+
 ## 不要做的事
 
 - 不要动 `src/content/notes/` 里那三篇示例（hello-note、markdown-cheatsheet、note-taking-method），除非用户要求删
 - 不要改 `astro.config.mjs` 的 `site`（除非用户换域名）
 - 不要把 `inbox/` 里的原始文件提交进仓库（`.gitignore` 已排除）
+- 不要把 `src/pages/lab.astro` 提交进仓库（本地草稿，用户没打算公开）
+- **不要随手删掉 `<Ambient>` 那几行**——那是用户对比后选定的，要改先问
 - 不要用 Playwright 访问外网（这台机器代理会拦住），本机预览用 HTTP 抓取即可
 
 ## 常用命令速查
@@ -136,3 +195,23 @@ node scripts/serve.mjs dev 4321            # 写作模式（热更新，无搜�
 
 git add -A && git commit -m "..." && git push   # 发布
 ```
+
+`发布.cmd` / `看笔记.cmd` 是给用户双击用的封装，内含 Node 24 路径与推送重试，
+AI 一般直接用上面的命令就行。
+
+## 验证工作流的习惯
+
+改完不要只说「应该没问题」。这个站每次改动都用无头浏览器核过：
+
+```powershell
+# 起一个独立调试端口，别占用户的 4321
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" `
+  --headless=new --remote-debugging-port=9229 --user-data-dir=$env:TEMP\edgecheck about:blank
+```
+
+然后用 CDP 检查：页面 200、关键元素存在、`canvas.getImageData` 有没有真的画东西、
+`document.documentElement.scrollWidth` 有没有横向溢出、控制台有没有报错。
+`Playwright` 那条路被代理挡住，用 CDP 直连。
+
+注意：同一台机器上 `Emulation.setEmulatedMedia` 会残留，
+测完 reduced-motion 记得复位，否则下一轮会误判成「特效不动」。
