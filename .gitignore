@@ -15,3 +15,6 @@ Thumbs.db
 # 收件箱里的原始文件不入库，只保留说明（转换后的笔记会入库）
 inbox/*
 !inbox/说明.txt
+
+# 编辑器 / 工具缓存
+.dsh-studio/

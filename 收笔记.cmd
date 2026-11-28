@@ -17,13 +17,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo 正在启动预览，服务就绪后会自动打开浏览器...
-echo 用完请按 Ctrl+C 停止。
-echo.
-
-start "" /min node scripts\wait-and-open.mjs 4321 http://localhost:4321
-node node_modules\astro\bin\astro.mjs dev
+node scripts\serve.mjs dev 4321
 
 echo.
-echo 预览服务已停止。
 pause

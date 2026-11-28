@@ -201,13 +201,14 @@ Astro 7 要求 Node ≥ 22.23.4。用 `nvm use 24`（或 `nvm install 24`）。
 frontmatter 里加 `draft: true`，本地能看到，推上去不会发布。
 
 **`git push` 提示连不上 github.com**
-这台机器直连 github.com 会超时，需要走本地代理。仓库里已经配好（存在 `.git/config`，不会进版本库）：
+先直接重试（多数时候直连是通的）。如果一直超时，打开代理软件通常就能恢复，
+代理地址是 `127.0.0.1:7897`。需要单独给 git 指定代理时：
 
 ```bash
 git config --local "http.https://github.com.proxy" "http://127.0.0.1:7897"
+# 之后想改回直连：
+git config --local --unset "http.https://github.com.proxy"
 ```
-
-代理软件没开的时候 push 会失败，打开代理再推即可。
 
 **想换配色 / 字体**
 都在 `src/styles/global.css` 顶部的 `:root` 和 `html[data-theme='dark']` 里，改 CSS 变量即可。
