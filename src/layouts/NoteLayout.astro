@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import Ambient from '../components/Ambient.astro';
 import Toc from '../components/Toc.astro';
 import type { Heading } from '../components/Toc.astro';
 import {
@@ -28,6 +29,8 @@ const categoryHref = `${base}/#${anchorId(data.category)}`;
 ---
 
 <Base title={data.title} description={data.description ?? data.title}>
+  <!-- 阅读区特效：想去掉就把下一行的 trail 删掉，整行删掉则连背景一起关 -->
+  <Ambient slot="ambient" background="paper" trail />
   <div class="wrap">
     <div class="article-shell">
       <div class="article-body" data-pagefind-body>
