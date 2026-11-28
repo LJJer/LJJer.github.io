@@ -199,15 +199,19 @@ Astro 7 要求 Node ≥ 22.23.4。用 `nvm use 24`（或 `nvm install 24`）。
 **写了一半想先放着**
 frontmatter 里加 `draft: true`，本地能看到，推上去不会发布。
 
-**`git push` 提示连不上 github.com**
-先直接重试（多数时候直连是通的）。如果一直超时，打开代理软件通常就能恢复，
-代理地址是 `127.0.0.1:7897`。需要单独给 git 指定代理时：
+**`git push` 提示连不上 github.com / Connection was reset**
+**代理软件开着不代表 git 走了代理**：Windows 的「系统代理」只有主动读取它的程序才生效，
+git 不读，所以 git 一直是直连。直连 github.com 在国内时通时不通，这就是"网络时断时续"的原因。
+
+本仓库已经给 git 单独配了代理（存在 `.git/config`，不进版本库）：
 
 ```bash
-git config --local "http.https://github.com.proxy" "http://127.0.0.1:7897"
-# 之后想改回直连：
-git config --local --unset "http.https://github.com.proxy"
+git config --local --get "http.https://github.com.proxy"   # 查看当前值
+git config --local "http.https://github.com.proxy" "http://127.0.0.1:7897"  # 配代理
+git config --local --unset "http.https://github.com.proxy" # 改回直连
 ```
+
+`发布.cmd` 会自动在「直连 / 代理」之间重试三次，一般不用手动处理。
 
 **想换配色 / 字体**
 都在 `src/styles/global.css` 顶部的 `:root` 和 `html[data-theme='dark']` 里，改 CSS 变量即可。

@@ -20,7 +20,26 @@ F:\笔记 是一个用 **Astro 7** 构建的个人静态笔记站，部署在 Gi
    每条命令前加：`$env:PATH = "F:\nvm\v24.21.0;$env:PATH"`（PowerShell）
 2. **端口 4321 同一时间只能有一个预览**。Astro 7 会拒绝重复启动。
    起服务前先检查，已有服务就直接开浏览器。
-3. **`github.com` 时通时不通**。push 失败先重试；必要时让用户开代理（127.0.0.1:7897）。
+3. **`github.com` 时通时不通，而且代理软件开着也没用**——Windows 的"系统代理"
+   只有主动读取它的程序才生效，git 不读。所以要么给 git 单独配代理，要么就靠重试：
+
+   ```powershell
+   # 查看当前配置（空 = 直连）
+   git config --local --get "http.https://github.com.proxy"
+
+   # 配上代理（本仓库已配）
+   git config --local "http.https://github.com.proxy" "http://127.0.0.1:7897"
+   ```
+
+   判断哪条路能用：
+
+   ```powershell
+   git -c "http.https://github.com.proxy=" ls-remote --heads origin       # 直连
+   git -c "http.https://github.com.proxy=http://127.0.0.1:7897" ls-remote --heads origin  # 代理
+   ```
+
+   `发布.cmd` 已经内置了「直连 → 代理 → 直连」三次重试，通常不用手动管。
+   如果三条都失败，告诉用户开代理或检查网络，不要反复重试几十次。
 4. 中文文件名可以直接做 URL，GitHub Pages 已验证支持。
 
 ## 任务：把 inbox 里的文件变成笔记
