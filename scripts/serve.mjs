@@ -39,6 +39,21 @@ const isUp = async () => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const openBrowser = (target) => {
+  spawn('cmd', ['/c', 'start', '', target], { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
+};
+
+// 端口已经有人在服务（比如上次忘了关，或另开了一个窗口），就不要再起一个
+if (await isUp()) {
+  console.log(`已经有一个预览在 ${url} 运行，直接打开浏览器。`);
+  if (process.env.SERVE_NO_OPEN === '1') {
+    console.log('（测试模式：跳过打开浏览器）');
+  } else {
+    openBrowser(url);
+  }
+  process.exit(0);
+}
+
 const args = mode === 'preview' ? [cli, 'preview', '--port', String(port)] : [cli, 'dev', '--port', String(port)];
 
 console.log(`启动 ${mode} 服务器（端口 ${port}）...\n`);
@@ -65,7 +80,7 @@ child.on('exit', (code) => {
         console.log('（测试模式：跳过打开浏览器）\n');
         return;
       }
-      spawn('cmd', ['/c', 'start', '', url], { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
+      openBrowser(url);
       console.log('已在浏览器中打开；没反应的话手动复制上面的地址。\n');
       return;
     }
